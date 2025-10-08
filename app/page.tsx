@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { deviceData, recyclingCenters, userData, type Device, type DeviceType, type User } from '@/lib/data';
 
 // Define a type for the props
 interface IconProps {
@@ -15,53 +16,16 @@ const ProfileIcon = ({ className }: IconProps) => <svg xmlns="http://www.w3.org/
 const LogoutIcon = ({ className }: IconProps) => <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 ${className}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>;
 const MenuIcon = ({ className }: IconProps) => <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 ${className}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>;
 
-// --- DATA (moved back to resolve build issue) ---
-const deviceData = {
-    'Smartphone': { weight: 0.18, lifespan: 4, value: 350, materials: { lead: 0.001, mercury: 0.0001, plastic: 0.09, gold: 0.034, silver: 0.35, copper: 16, aluminum: 25 } },
-    'Laptop': { weight: 2.2, lifespan: 6, value: 1200, materials: { lead: 0.03, mercury: 0.0005, plastic: 0.7, gold: 0.2, silver: 1, copper: 500, aluminum: 400 } },
-    'Tablet': { weight: 0.6, lifespan: 5, value: 500, materials: { lead: 0.005, mercury: 0.0002, plastic: 0.3, gold: 0.05, silver: 0.5, copper: 50, aluminum: 100 } },
-    'Desktop PC': { weight: 10, lifespan: 8, value: 1800, materials: { lead: 1.5, mercury: 0.002, plastic: 2.5, gold: 0.5, silver: 5, copper: 1500, aluminum: 2000 } },
-    'Monitor': { weight: 5.5, lifespan: 8, value: 700, materials: { lead: 0.5, mercury: 0.001, plastic: 1.5, gold: 0.05, silver: 0.8, copper: 300, aluminum: 600 } },
-    'Television (LED)': { weight: 15, lifespan: 10, value: 900, materials: { lead: 0.8, mercury: 0.001, plastic: 4.0, gold: 0.1, silver: 2, copper: 800, aluminum: 1000 } },
-    'Printer': { weight: 7, lifespan: 5, value: 400, materials: { lead: 0.1, mercury: 0.000, plastic: 3.0, gold: 0.01, silver: 0.2, copper: 100, aluminum: 500 } },
-    'Microwave Oven': { weight: 12, lifespan: 9, value: 300, materials: { lead: 0, mercury: 0, plastic: 2.0, gold: 0, silver: 0, copper: 600, aluminum: 1000 } },
-    'Router': { weight: 0.5, lifespan: 6, value: 150, materials: { lead: 0.002, mercury: 0.000, plastic: 0.3, gold: 0.02, silver: 0.1, copper: 40, aluminum: 50 } },
-    'Keyboard': { weight: 0.8, lifespan: 7, value: 100, materials: { lead: 0.001, mercury: 0, plastic: 0.6, gold: 0.005, silver: 0.01, copper: 30, aluminum: 20 } },
-    'Mouse': { weight: 0.1, lifespan: 5, value: 50, materials: { lead: 0.0005, mercury: 0, plastic: 0.08, gold: 0.001, silver: 0.002, copper: 5, aluminum: 1 } },
-    'Speakers': { weight: 0.7, lifespan: 5, value: 200, materials: { lead: 0.002, mercury: 0, plastic: 0.4, gold: 0.01, silver: 0.05, copper: 50, aluminum: 30 } },
-    'External Hard Drive': { weight: 0.25, lifespan: 6, value: 250, materials: { lead: 0.001, mercury: 0, plastic: 0.1, gold: 0.01, silver: 0.05, copper: 20, aluminum: 40 } },
-    'Smartwatch': { weight: 0.05, lifespan: 4, value: 400, materials: { lead: 0.0001, mercury: 0, plastic: 0.02, gold: 0.02, silver: 0.1, copper: 2, aluminum: 5 } },
-    'LED Bulb': { weight: 0.1, lifespan: 5, value: 50, materials: { lead: 0.0005, mercury: 0, plastic: 0.05, gold: 0.001, silver: 0.005, copper: 5, aluminum: 40 } },
-};
-
-type DeviceType = keyof typeof deviceData;
-
-interface Device {
-    id: number;
-    type: DeviceType;
-    age: number;
-}
-
-const recyclingCenters = {
-    'Delhi': [{ name: 'E-Parisaran Pvt. Ltd.', address: 'Khasra No. 8/18/2, Near Mundka Industrial Area, Delhi', lat: 28.69, lng: 77.03 }, { name: 'Green-O-Tech India', address: 'Plot No. 45, Udyog Vihar Phase-IV, Gurgaon, Haryana', lat: 28.47, lng: 77.05 }],
-    'Mumbai': [{ name: 'Eco-Recycling Ltd.', address: 'Plot No. R-287, T.T.C. Industrial Area, Rabale, Navi Mumbai', lat: 19.14, lng: 73.01 }, { name: 'E-Waste Recyclers India', address: 'Plot No. 17, Sector-1, Shiravane, Nerul, Navi Mumbai', lat: 19.03, lng: 73.02 }],
-    'Bangalore': [{ name: 'E-Wardd', address: 'No. 30, Sabaripalya, Kaggalipura, Kanakapura Main Road, Bengaluru', lat: 12.80, lng: 77.53 }, { name: 'Saahas Zero Waste', address: 'No. 21, MCHS Colony, 5th C Cross, 16th Main, BTM Layout 2nd Stage, Bengaluru', lat: 12.91, lng: 77.61 }],
-    'Chennai': [{ name: 'Green Era Recyclers', address: 'No. 2/222, Periyar Street, Medavakkam, Chennai', lat: 12.92, lng: 80.19 }],
-    'Kolkata': [{ name: 'Hulladek Recycling Pvt Ltd', address: '1st Floor, 3, Raja Nabakrishna Street, Sovabazar, Kolkata', lat: 22.59, lng: 88.36 }],
-    'Hyderabad': [{ name: 'Ramky E-Waste Recycling', address: 'Survey No. 27, Jawahar Nagar (Shameerpet), Medchal-Malkajgiri District, Hyderabad', lat: 17.51, lng: 78.58 }],
-    'Pune': [{ name: 'Poona Waste Management Pvt. Ltd.', address: 'S. No. 14, Pimpri-Chinchwad Industrial Area, Near Auto Cluster, Pune', lat: 18.63, lng: 73.81 }, { name: 'Green-IT Recycling Center', address: 'Gate No. 140, Moshi-Alandi Road, Moshi, Pune', lat: 18.66, lng: 73.85 }, { name: 'Electro Fine', address: 'Plot No. B-3, MIDC, Bhosari, Pune', lat: 18.61, lng: 73.84 }]
-};
-
 // --- New Animated Background Component ---
 const AnimatedTechBackground = () => {
-    const icons = [
+    const icons = useMemo(() => [
         // Smartphone Icon
         () => <svg xmlns="http://www.w3.org/2000/svg" className="h-full w-full" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>,
         // Chip Icon
         () => <svg xmlns="http://www.w3.org/2000/svg" className="h-full w-full" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M12 6V4m0 16v-2M8 8l-2-2m10 0l2-2M8 16l-2 2m10 0l2 2" /></svg>,
         // Battery Icon
         () => <svg xmlns="http://www.w3.org/2000/svg" className="h-full w-full" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>,
-    ];
+    ], []);
 
     const bubbles = useMemo(() => Array.from({ length: 25 }).map((_, i) => {
         const Icon = icons[i % icons.length];
@@ -73,7 +37,7 @@ const AnimatedTechBackground = () => {
             '--sway': Math.random() * 2 - 1,
         } as React.CSSProperties;
         return <div key={i} className="floating-icon" style={style}><Icon/></div>;
-    }), []);
+    }), [icons]);
 
     return <div className="background-container">{bubbles}</div>;
 };
@@ -169,11 +133,11 @@ const AnalysisDashboard = () => {
                             {/* Analysis Cards */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="card p-6 flex items-center space-x-4">
-                                    <div className="bg-green-100 p-3 rounded-full"><svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 17l4 4 4-4m-4-5v9"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7l-4-4-4 4m4 5V3"></path></svg></div>
+                                    <div className="bg-green-100 p-3 rounded-full"><svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 17l4 4 4-4m-4-5v9"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7l-4-4-4 4m4 5V3"></path></svg></div>
                                     <div><p className="text-sm text-gray-500">Total E-Waste Weight</p><p className="text-2xl font-bold text-gray-800">{analysis.totalWeight.toFixed(2)} kg</p></div>
                                 </div>
                                 <div className="card p-6 flex items-center space-x-4">
-                                    <div className="bg-blue-100 p-3 rounded-full"><svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg></div>
+                                    <div className="bg-blue-100 p-3 rounded-full"><svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg></div>
                                     <div><p className="text-sm text-gray-500">Potential Recyclable Value</p><p className="text-2xl font-bold text-gray-800">₹{analysis.totalValue.toLocaleString('en-IN')}</p></div>
                                 </div>
                             </div>
@@ -194,7 +158,7 @@ const NewsFeed = () => (
         <h1 className="text-3xl font-bold text-gray-800 mb-6">E-Waste News & Updates</h1>
         <div className="space-y-6">
             <div className="card p-6">
-                <h2 className="text-xl font-semibold text-green-700">India's New E-Waste Rules 2023: What You Need to Know</h2>
+                <h2 className="text-xl font-semibold text-green-700">India&apos;s New E-Waste Rules 2023: What You Need to Know</h2>
                 <p className="text-gray-600 mt-2">The government has introduced stricter regulations for producers and recyclers to enhance the circular economy and ensure environmentally sound management of e-waste.</p>
                 <p className="text-sm text-gray-400 mt-4">October 5, 2025</p>
             </div>
@@ -243,23 +207,53 @@ const FindCenter = () => {
     );
 };
 
-const Profile = ({ onLogout }: { onLogout: () => void }) => (
-    <div>
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Your Profile</h1>
-        <div className="card p-8 text-center">
-            <div className="w-24 h-24 mx-auto bg-gray-200 rounded-full flex items-center justify-center">
-                <ProfileIcon className="w-12 h-12 text-gray-500" />
+const Profile = ({ user, onLogout }: { user: User | null; onLogout: () => void }) => {
+    if (!user) return null;
+
+    return (
+        <div className="space-y-8">
+            <h1 className="text-3xl font-bold text-gray-800">Your Profile</h1>
+            <div className="card p-8 text-center">
+                <div className="w-24 h-24 mx-auto bg-gray-200 rounded-full flex items-center justify-center mb-4">
+                    <ProfileIcon className="w-12 h-12 text-gray-500" />
+                </div>
+                <h2 className="text-2xl font-semibold">{user.name}</h2>
+                <p className="text-gray-600">{user.email}</p>
+                <p className="text-sm text-gray-500 mt-1">Member since {user.memberSince}</p>
+                <button onClick={onLogout} className="mt-6 bg-red-500 text-white font-semibold py-2 px-6 rounded-lg hover:bg-red-600 transition-colors duration-300">Log Out</button>
             </div>
-            <h2 className="text-2xl font-semibold mt-4">demo@user.com</h2>
-            <p className="text-gray-500">Member since October 2025</p>
-            <button onClick={onLogout} className="mt-6 bg-red-500 text-white font-semibold py-2 px-6 rounded-lg hover:bg-red-600 transition-colors duration-300">Log Out</button>
+            <div className="card p-6">
+                <h3 className="text-xl font-semibold text-gray-700 mb-4">Personalized Suggestions</h3>
+                <ul className="space-y-3 list-disc list-inside text-gray-600">
+                    <li>Consider donating your old laptop to a local school or charity.</li>
+                    <li>Did you know? Your smartphone contains enough gold to make a small ring.</li>
+                    <li>Check with your municipality for upcoming e-waste collection drives in your area.</li>
+                    <li>Before recycling, ensure you have wiped all personal data from your devices.</li>
+                </ul>
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 // --- Auth Component ---
-const AuthPage = ({ onLogin }: { onLogin: () => void }) => {
+const AuthPage = ({ onLogin }: { onLogin: (user: User) => void }) => {
     const [isLoginView, setIsLoginView] = useState(true);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+
+        const user = userData[email];
+        // In a real app, you would compare a hashed password. This is for demonstration only.
+        if (user && user.password_hint === password) {
+            onLogin(user);
+        } else {
+            setError('Invalid email or password.');
+        }
+    };
 
     return (
         <div className="min-h-screen flex flex-col justify-center items-center p-4 relative overflow-hidden">
@@ -269,30 +263,35 @@ const AuthPage = ({ onLogin }: { onLogin: () => void }) => {
             </div>
             <div className="max-w-sm w-full bg-white/60 backdrop-blur-md p-8 rounded-xl shadow-lg z-10">
                 <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">{isLoginView ? 'Log In' : 'Sign Up'}</h2>
-                <form onSubmit={(e) => { e.preventDefault(); onLogin(); }} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    {error && <p className="text-red-500 text-sm text-center">{error}</p>}
                     <div>
                         <label className="text-sm font-medium text-gray-700">Email Address</label>
-                        <input type="email" required className="w-full mt-1 p-2 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 bg-white/70" />
+                        <input type="email" value={email} onChange={e => setEmail(e.target.value)} required className="w-full mt-1 p-2 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 bg-white/70" />
                     </div>
                     <div>
                         <label className="text-sm font-medium text-gray-700">Password</label>
-                        <input type="password" required className="w-full mt-1 p-2 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 bg-white/70" />
+                        <input type="password" value={password} onChange={e => setPassword(e.target.value)} required className="w-full mt-1 p-2 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 bg-white/70" />
                     </div>
                     <button type="submit" className="w-full bg-green-600 text-white font-semibold py-2 rounded-lg hover:bg-green-700 transition-colors duration-300">{isLoginView ? 'Log In' : 'Create Account'}</button>
                 </form>
                 <p className="text-center text-sm text-gray-600 mt-4">
                     {isLoginView ? "Don't have an account?" : "Already have an account?"}
-                    <button onClick={() => setIsLoginView(!isLoginView)} className="font-medium text-green-700 hover:underline ml-1">
+                    <button onClick={() => { setIsLoginView(!isLoginView); setError(''); }} className="font-medium text-green-700 hover:underline ml-1">
                         {isLoginView ? 'Sign Up' : 'Log In'}
                     </button>
                 </p>
+                 <div className="text-xs text-center text-gray-500 mt-4">
+                    <p>Demo credentials:</p>
+                    <p>Email: demo@user.com | Pass: password123</p>
+                </div>
             </div>
         </div>
     );
 };
 
 // --- Main App Layout with Sidebar ---
-const AppLayout = ({ onLogout }: { onLogout: () => void }) => {
+const AppLayout = ({ user, onLogout }: { user: User | null; onLogout: () => void }) => {
     const [activeView, setActiveView] = useState('analysis');
     const [isSidebarOpen, setSidebarOpen] = useState(false);
 
@@ -308,7 +307,7 @@ const AppLayout = ({ onLogout }: { onLogout: () => void }) => {
             case 'analysis': return <AnalysisDashboard />;
             case 'news': return <NewsFeed />;
             case 'centers': return <FindCenter />;
-            case 'profile': return <Profile onLogout={onLogout} />;
+            case 'profile': return <Profile user={user} onLogout={onLogout} />;
             default: return <AnalysisDashboard />;
         }
     };
@@ -352,11 +351,14 @@ const AppLayout = ({ onLogout }: { onLogout: () => void }) => {
 
 // --- Page Entry Point ---
 export default function EWasteDashboardPage() {
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [currentUser, setCurrentUser] = useState<User | null>(null);
 
-    // This simulates a login action
-    const handleLogin = () => setIsLoggedIn(true);
-    const handleLogout = () => setIsLoggedIn(false);
+    const handleLogin = (user: User) => {
+        setCurrentUser(user);
+    };
+    const handleLogout = () => {
+        setCurrentUser(null);
+    };
     
     return (
         <>
@@ -383,14 +385,17 @@ export default function EWasteDashboardPage() {
                 }
                 @keyframes floatUp {
                     0% {
-                        transform: translateY(0);
+                        transform: translateY(0) rotate(0deg);
                         opacity: 0;
                     }
-                    10%, 90% {
+                    10% {
+                        opacity: 1;
+                    }
+                    90% {
                         opacity: 1;
                     }
                     100% {
-                        transform: translateY(-120vh);
+                        transform: translateY(-120vh) rotate(360deg) translateX(calc(var(--sway) * 100px));
                         opacity: 0;
                     }
                 }
@@ -400,7 +405,7 @@ export default function EWasteDashboardPage() {
                 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
             `}</style>
             
-            {isLoggedIn ? <AppLayout onLogout={handleLogout} /> : <AuthPage onLogin={handleLogin} />}
+            {currentUser ? <AppLayout user={currentUser} onLogout={handleLogout} /> : <AuthPage onLogin={handleLogin} />}
         </>
     );
 }
